@@ -283,6 +283,82 @@ def main() -> None:
 
     if not results:
         raise RuntimeError("No market index data could be generated.")
+            for _item in results:
+        _apply_option_b(_item)
+
+# --- 案B: 方向性優先の判定＆総合スコア整合 ---
+import re as _re
+
+def _hex_parse_float(text, default=0.0):
+    if not text:
+        return default
+    m = _re.search(r"[-+]?\d+(?:\.\d+)?", str(text))
+    return float(m.group(0)) if m else default
+
+def _hex_parse_di(note):
+    pos_m = _re.search(r"\+DI\s*([-+]?\d+(?:\.\d+)?)", note or "")
+    neg_m = _re.search(r"-DI\s*([-+]?\d+(?:\.\d+)?)", note or "")
+    return (float(pos_m.group(1)) if pos_m else 0.0, float(neg_m.group(1)) if neg_m else 0.0)
+
+def _apply_option_b(item):
+    radar = item.get("radarScores", {})
+    ind = item.get("indicators", {})
+    weekly = float(radar.get("weekly", 50))
+    daily = float(radar.get("daily", 50))
+    ma_score = float(radar.get("ma", 50))
+    adx_score = float(radar.get("adx", 50))
+    bb_score = float(radar.get("bbWidth", 50))
+    rsi_score = float(radar.get("rsi", 50))
+
+    ma_status = str(ind.get("ma", {}).get("status", ""))
+    ma_diff = _hex_parse_float(ind.get("ma", {}).get("valueText", "0"), 0.0)
+    adx_val = _hex_parse_float(ind.get("adx", {}).get("valueText", "0"), 0.0)
+    plus_di, minus_di = _hex_parse_di(ind.get("adx", {}).get("note", ""))
+    bb_status = str(ind.get("bb", {}).get("status", ""))
+
+    is_ma_down = ("下向き" in ma_status) or ("逆行" in ma_status) or (ma_diff < -1.5)
+    is_ma_up = ("上向き" in ma_status) or ("順行" in ma_status) or (ma_diff > 1.5)
+    has_di = (plus_di > 0.0) or (minus_di > 0.0)
+    is_di_down = has_di and (minus_di > plus_di + 3.0)
+    is_di_up = has_di and (plus_di > minus_di + 3.0)
+
+    down_signals = int(is_ma_down) + int(is_di_down) + int(weekly < 42 and ma_score < 42)
+    up_signals = int(is_ma_up) + int(is_di_up) + int(weekly > 58 and ma_score > 58)
+
+    if adx_val >= 25.0 and down_signals >= 1 and up_signals == 0:
+        judgment = "下降トレンド"
+        summary = "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。"
+    elif adx_val >= 25.0 and up_signals >= 1 and down_signals == 0:
+        judgment = "上昇トレンド"
+        summary = "上方向のトレンドエネルギーが強く、押し目を探りやすい地合いとなっています。"
+    elif adx_val < 20.0 and ("収縮" in bb_status or bb_score < 45.0):
+        judgment = "レンジ相場"
+        summary = "トレンドの強さ・値動きの幅ともに落ち着いており、一定レンジ内の推移が中心です。"
+    else:
+        judgment = "移行期"
+        summary = "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。"
+
+    base_score = 0.30 * ma_score + 0.25 * weekly + 0.20 * daily + 0.25 * rsi_score
+    energy = max(0.0, min(1.0, 0.5 * (adx_score / 100.0) + 0.5 * (bb_score / 100.0)))
+    direction_bias = (
+        0.35 * ((ma_score - 50.0) / 50.0)
+        + 0.25 * ((weekly - 50.0) / 50.0)
+        + 0.20 * ((daily - 50.0) / 50.0)
+        + 0.20 * ((rsi_score - 50.0) / 50.0)
+    )
+
+    if judgment == "下降トレンド":
+        adjusted = base_score - (12.0 + 18.0 * energy)
+    elif judgment == "上昇トレンド":
+        adjusted = base_score + (12.0 + 18.0 * energy)
+    elif judgment == "レンジ相場":
+        adjusted = 0.7 * base_score + 0.3 * 50.0
+    else:
+        adjusted = base_score + (8.0 * direction_bias)
+
+    item["judgment"] = judgment
+    item["totalScore"] = int(round(max(0.0, min(100.0, adjusted))))
+    item["summary"] = summary
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     output_obj = {
