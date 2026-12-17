@@ -1,0 +1,300 @@
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+OUTPUT_PATH = Path("hexuity/data.json")
+
+INDEX_CONFIGS = [
+    {
+        "id": "sp500",
+        "name": "S&P 500 (SPX)",
+        "ticker": "^GSPC",
+    },
+    {
+        "id": "nikkei225",
+        "name": "日経平均株価 (N225)",
+        "ticker": "^N225",
+    },
+    {
+        "id": "acwi",
+        "name": "全世界株式・オルカン (ACWI)",
+        "ticker": "ACWI",
+    },
+]
+
+
+def clamp(val: float, low: float = 0.0, high: float = 100.0) -> int:
+    return int(round(max(low, min(high, float(val)))))
+
+
+def extract_ohlc(df: pd.DataFrame) -> pd.DataFrame:
+    if df is None or df.empty:
+        return pd.DataFrame()
+    if isinstance(df.columns, pd.MultiIndex):
+        df = df.copy()
+        df.columns = df.columns.get_level_values(0)
+    required = {"High", "Low", "Close"}
+    if not required.issubset(set(df.columns)):
+        return pd.DataFrame()
+    clean = df[["High", "Low", "Close"]].dropna().copy()
+    for col in ["High", "Low", "Close"]:
+        clean[col] = pd.to_numeric(clean[col], errors="coerce")
+    return clean.dropna()
+
+
+def compute_rsi(close: pd.Series, period: int = 14) -> float:
+    delta = close.diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    rs = avg_gain / avg_loss.replace(0.0, np.nan)
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+    val = rsi.iloc[-1]
+    return float(val) if pd.notna(val) else 50.0
+
+
+def compute_adx(df: pd.DataFrame, period: int = 14) -> tuple[float, float, float]:
+    high = df["High"]
+    low = df["Low"]
+    close = df["Close"]
+
+    prev_high = high.shift(1)
+    prev_low = low.shift(1)
+    prev_close = close.shift(1)
+
+    tr = pd.concat(
+        [
+            (high - low).abs(),
+            (high - prev_close).abs(),
+            (low - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+
+    up_move = high - prev_high
+    down_move = prev_low - low
+
+    plus_dm = np.where((up_move > down_move) & (up_move > 0), up_move, 0.0)
+    minus_dm = np.where((down_move > up_move) & (down_move > 0), down_move, 0.0)
+
+    atr = pd.Series(tr, index=df.index).ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    plus_di = 100.0 * pd.Series(plus_dm, index=df.index).ewm(alpha=1 / period, adjust=False, min_periods=period).mean() / atr.replace(0.0, np.nan)
+    minus_di = 100.0 * pd.Series(minus_dm, index=df.index).ewm(alpha=1 / period, adjust=False, min_periods=period).mean() / atr.replace(0.0, np.nan)
+
+    dx = 100.0 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0.0, np.nan)
+    adx = dx.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+
+    adx_val = float(adx.iloc[-1]) if pd.notna(adx.iloc[-1]) else 20.0
+    pdi_val = float(plus_di.iloc[-1]) if pd.notna(plus_di.iloc[-1]) else 20.0
+    mdi_val = float(minus_di.iloc[-1]) if pd.notna(minus_di.iloc[-1]) else 20.0
+    return adx_val, pdi_val, mdi_val
+
+
+def compute_bollinger(close: pd.Series, period: int = 20, num_std: float = 2.0) -> tuple[float, float]:
+    mid = close.rolling(period).mean()
+    std = close.rolling(period).std(ddof=0)
+    last_close = float(close.iloc[-1])
+    last_mid = float(mid.iloc[-1])
+    last_std = float(std.iloc[-1])
+
+    if pd.isna(last_mid) or last_mid == 0.0 or pd.isna(last_std) or last_std == 0.0:
+        return 0.0, 0.0
+
+    z_score = (last_close - last_mid) / last_std
+    upper = last_mid + num_std * last_std
+    lower = last_mid - num_std * last_std
+    band_width_pct = ((upper - lower) / last_mid) * 100.0
+    return float(z_score), float(band_width_pct)
+
+
+def build_index_payload(cfg: dict) -> dict | None:
+    daily_raw = yf.download(cfg["ticker"], period="1y", interval="1d", auto_adjust=True, progress=False)
+    weekly_raw = yf.download(cfg["ticker"], period="2y", interval="1wk", auto_adjust=True, progress=False)
+
+    daily = extract_ohlc(daily_raw)
+    weekly = extract_ohlc(weekly_raw)
+
+    if len(daily) < 50 or len(weekly) < 25:
+        return None
+
+    close = daily["Close"]
+    last_close = float(close.iloc[-1])
+    prev_close = float(close.iloc[-2]) if len(close) >= 2 else last_close
+    change_pct = ((last_close - prev_close) / prev_close * 100.0) if prev_close else 0.0
+
+    ma20_series = close.rolling(20).mean()
+    ma50_series = close.rolling(50).mean()
+    ma200_series = close.rolling(200).mean()
+
+    ma20 = float(ma20_series.iloc[-1])
+    ma50 = float(ma50_series.iloc[-1])
+    ma200 = float(ma200_series.iloc[-1]) if pd.notna(ma200_series.iloc[-1]) else ma50
+
+    ma20_dev_pct = ((last_close - ma20) / ma20 * 100.0) if ma20 else 0.0
+
+    w_close = weekly["Close"]
+    w_ma20_series = w_close.rolling(20).mean()
+    w_ma52_series = w_close.rolling(52).mean()
+    w_ma20 = float(w_ma20_series.iloc[-1]) if pd.notna(w_ma20_series.iloc[-1]) else float(w_close.iloc[-1])
+    w_ma52 = float(w_ma52_series.iloc[-1]) if pd.notna(w_ma52_series.iloc[-1]) else w_ma20
+    w_ma20_dev_pct = ((float(w_close.iloc[-1]) - w_ma20) / w_ma20 * 100.0) if w_ma20 else 0.0
+
+    adx_val, plus_di, minus_di = compute_adx(daily, period=14)
+    z_score, band_width_pct = compute_bollinger(close, period=20, num_std=2.0)
+    rsi_val = compute_rsi(close, period=14)
+
+    # 6軸レーダースコア（0〜100）
+    weekly_score = clamp(
+        50.0
+        + (18.0 if float(w_close.iloc[-1]) > w_ma20 else -18.0)
+        + (12.0 if w_ma20 > w_ma52 else -12.0)
+        + np.clip(w_ma20_dev_pct * 2.5, -15.0, 15.0)
+    )
+
+    perfect_order = (last_close > ma20) and (ma20 > ma50) and (ma50 >= ma200)
+    reverse_order = (last_close < ma20) and (ma20 < ma50) and (ma50 <= ma200)
+    daily_score = clamp(
+        50.0
+        + (18.0 if perfect_order else (-18.0 if reverse_order else 0.0))
+        + np.clip(change_pct * 5.0, -12.0, 12.0)
+        + np.clip(ma20_dev_pct * 3.0, -12.0, 12.0)
+    )
+
+    ma_score = clamp(
+        50.0
+        + (15.0 if ma20 > ma50 else -15.0)
+        + (10.0 if ma50 >= ma200 else -10.0)
+        + np.clip(ma20_dev_pct * 4.0, -15.0, 15.0)
+    )
+
+    adx_score = clamp(25.0 + adx_val * 1.8)
+    bb_score = clamp(35.0 + band_width_pct * 5.5 + np.clip(abs(z_score) * 8.0, 0.0, 20.0))
+
+    # RSIは55〜68付近を健全な強気ゾーンとして評価しつつ、極端な過熱/売られすぎを調整
+    if rsi_val >= 50.0:
+        rsi_score = clamp(55.0 + (rsi_val - 50.0) * 1.4 - max(0.0, rsi_val - 75.0) * 1.2)
+    else:
+        rsi_score = clamp(55.0 - (50.0 - rsi_val) * 1.2)
+
+    total_score = clamp(
+        weekly_score * 0.22
+        + daily_score * 0.18
+        + ma_score * 0.20
+        + adx_score * 0.15
+        + bb_score * 0.10
+        + rsi_score * 0.15
+    )
+
+    # 総合判定（将来の価格断定を避け、現在の環境分類のみ）
+    if total_score >= 65 and adx_val >= 20 and ma20_dev_pct > -1.0:
+        judgment = "上昇トレンド"
+        summary = "上位足・下位足の方向感が揃いやすく、現在のトレンド構造を確認できる局面です。"
+    elif total_score <= 35 and adx_val >= 20 and ma20_dev_pct < 1.0:
+        judgment = "下降トレンド"
+        summary = "移動平均線やモメンタムの弱さが目立ち、下方向への圧力に注意が必要な局面です。"
+    elif adx_val < 20:
+        judgment = "レンジ相場"
+        summary = "トレンドの強さ（ADX）が控えめで、一定幅内での値動きになりやすい局面です。"
+    else:
+        judgment = "移行期"
+        summary = "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。"
+
+    ma_status = "上向き順行" if ma20 > ma50 else ("下向き逆行" if ma20 < ma50 else "横ばい")
+    adx_status = "トレンド強" if adx_val >= 25 else ("トレンド発生圏" if adx_val >= 20 else "トレンド弱")
+    bb_status = "拡大傾向" if band_width_pct >= 8.0 else ("緩やか拡大" if band_width_pct >= 5.0 else "スクイーズ（収縮）")
+    rsi_status = "過熱圏注意" if rsi_val >= 70 else ("強気巡航" if rsi_val >= 55 else ("売られすぎ圏" if rsi_val <= 30 else "中立圏"))
+
+    as_of_date = daily.index[-1].strftime("%Y/%m/%d")
+
+    return {
+        "id": cfg["id"],
+        "name": cfg["name"],
+        "asOfDate": as_of_date,
+        "close": round(last_close, 2),
+        "changePercent": round(change_pct, 2),
+        "judgment": judgment,
+        "totalScore": total_score,
+        "summary": summary,
+        "radarScores": {
+            "weekly": weekly_score,
+            "daily": daily_score,
+            "ma": ma_score,
+            "adx": adx_score,
+            "bbWidth": bb_score,
+            "rsi": rsi_score,
+        },
+        "indicators": {
+            "ma": {
+                "valueText": f"{ma20_dev_pct:+.1f}%",
+                "status": ma_status,
+                "note": "対20日MA乖離（20日/50日/200日配列確認）",
+            },
+            "adx": {
+                "valueText": f"{adx_val:.1f}",
+                "status": adx_status,
+                "note": f"+DI {plus_di:.1f} / -DI {minus_di:.1f}",
+            },
+            "bb": {
+                "valueText": f"{z_score:+.1f}σ / 幅{band_width_pct:.1f}%",
+                "status": bb_status,
+                "note": "20日ボリンジャーバンド位置と幅",
+            },
+            "rsi": {
+                "valueText": f"{rsi_val:.1f}",
+                "status": rsi_status,
+                "note": "14日RSIモメンタム",
+            },
+        },
+    }
+
+
+def load_existing_indexes() -> dict[str, dict]:
+    if not OUTPUT_PATH.exists():
+        return {}
+    try:
+        data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+        return {item["id"]: item for item in data.get("indexes", []) if "id" in item}
+    except Exception:
+        return {}
+
+
+def main() -> None:
+    existing_map = load_existing_indexes()
+    results = []
+
+    for cfg in INDEX_CONFIGS:
+        try:
+            payload = build_index_payload(cfg)
+        except Exception as exc:
+            print(f"[WARN] Failed to build {cfg['id']}: {exc}")
+            payload = None
+
+        if payload is not None:
+            results.append(payload)
+        elif cfg["id"] in existing_map:
+            print(f"[INFO] Keeping previous data for {cfg['id']}")
+            results.append(existing_map[cfg["id"]])
+
+    if not results:
+        raise RuntimeError("No market index data could be generated.")
+
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    output_obj = {
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "indexes": results,
+    }
+    OUTPUT_PATH.write_text(
+        json.dumps(output_obj, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"[OK] Wrote {len(results)} indexes to {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()
