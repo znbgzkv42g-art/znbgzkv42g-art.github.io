@@ -252,8 +252,6 @@ def build_index_payload(cfg: dict) -> dict | None:
             },
         },
     }
-
-
 def load_existing_indexes() -> dict[str, dict]:
     if not OUTPUT_PATH.exists():
         return {}
@@ -264,30 +262,9 @@ def load_existing_indexes() -> dict[str, dict]:
         return {}
 
 
-def main() -> None:
-    existing_map = load_existing_indexes()
-    results = []
-
-    for cfg in INDEX_CONFIGS:
-        try:
-            payload = build_index_payload(cfg)
-        except Exception as exc:
-            print(f"[WARN] Failed to build {cfg['id']}: {exc}")
-            payload = None
-
-        if payload is not None:
-            results.append(payload)
-        elif cfg["id"] in existing_map:
-            print(f"[INFO] Keeping previous data for {cfg['id']}")
-            results.append(existing_map[cfg["id"]])
-
-    if not results:
-        raise RuntimeError("No market index data could be generated.")
-            for _item in results:
-        _apply_option_b(_item)
-
 # --- 案B: 方向性優先の判定＆総合スコア整合 ---
 import re as _re
+
 
 def _hex_parse_float(text, default=0.0):
     if not text:
@@ -295,10 +272,15 @@ def _hex_parse_float(text, default=0.0):
     m = _re.search(r"[-+]?\d+(?:\.\d+)?", str(text))
     return float(m.group(0)) if m else default
 
+
 def _hex_parse_di(note):
     pos_m = _re.search(r"\+DI\s*([-+]?\d+(?:\.\d+)?)", note or "")
     neg_m = _re.search(r"-DI\s*([-+]?\d+(?:\.\d+)?)", note or "")
-    return (float(pos_m.group(1)) if pos_m else 0.0, float(neg_m.group(1)) if neg_m else 0.0)
+    return (
+        float(pos_m.group(1)) if pos_m else 0.0,
+        float(neg_m.group(1)) if neg_m else 0.0,
+    )
+
 
 def _apply_option_b(item):
     radar = item.get("radarScores", {})
@@ -359,6 +341,30 @@ def _apply_option_b(item):
     item["judgment"] = judgment
     item["totalScore"] = int(round(max(0.0, min(100.0, adjusted))))
     item["summary"] = summary
+
+
+def main() -> None:
+    existing_map = load_existing_indexes()
+    results = []
+
+    for cfg in INDEX_CONFIGS:
+        try:
+            payload = build_index_payload(cfg)
+        except Exception as exc:
+            print(f"[WARN] Failed to build {cfg['id']}: {exc}")
+            payload = None
+
+        if payload is not None:
+            results.append(payload)
+        elif cfg["id"] in existing_map:
+            print(f"[INFO] Keeping previous data for {cfg['id']}")
+            results.append(existing_map[cfg["id"]])
+
+    if not results:
+        raise RuntimeError("No market index data could be generated.")
+
+    for _item in results:
+        _apply_option_b(_item)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     output_obj = {
