@@ -1,41 +1,41 @@
 {
-  "updatedAt": "2026-12-17T12:44:03Z",
+  "updatedAt": "2026-12-17T14:41:01Z",
   "indexes": [
     {
       "id": "sp500",
       "name": "S&P 500 (SPX)",
-      "asOfDate": "2026/12/16",
-      "close": 6974.08,
-      "changePercent": 1.17,
-      "judgment": "移行期",
-      "totalScore": 50,
-      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "asOfDate": "2026/12/17",
+      "close": 7087.43,
+      "changePercent": 1.63,
+      "judgment": "下降トレンド",
+      "totalScore": 14,
+      "summary": "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。",
       "radarScores": {
         "weekly": 29,
-        "daily": 47,
-        "ma": 33,
-        "adx": 89,
-        "bbWidth": 95,
-        "rsi": 38
+        "daily": 54,
+        "ma": 40,
+        "adx": 90,
+        "bbWidth": 88,
+        "rsi": 46
       },
       "indicators": {
         "ma": {
-          "valueText": "-3.1%",
+          "valueText": "-1.3%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "35.8",
+          "valueText": "36.0",
           "status": "トレンド強",
-          "note": "+DI 10.9 / -DI 37.3"
+          "note": "+DI 15.6 / -DI 34.9"
         },
         "bb": {
-          "valueText": "-1.4σ / 幅8.8%",
+          "valueText": "-0.6σ / 幅8.8%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "36.2",
+          "valueText": "42.6",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
@@ -47,9 +47,9 @@
       "asOfDate": "2026/12/17",
       "close": 59765.96,
       "changePercent": 2.99,
-      "judgment": "移行期",
-      "totalScore": 53,
-      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "judgment": "下降トレンド",
+      "totalScore": 17,
+      "summary": "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。",
       "radarScores": {
         "weekly": 30,
         "daily": 66,
@@ -84,38 +84,38 @@
     {
       "id": "acwi",
       "name": "全世界株式・オルカン (ACWI)",
-      "asOfDate": "2026/12/16",
-      "close": 143.66,
-      "changePercent": 0.81,
-      "judgment": "移行期",
-      "totalScore": 48,
-      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "asOfDate": "2026/12/17",
+      "close": 145.54,
+      "changePercent": 1.31,
+      "judgment": "下降トレンド",
+      "totalScore": 14,
+      "summary": "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。",
       "radarScores": {
         "weekly": 29,
-        "daily": 46,
-        "ma": 34,
+        "daily": 52,
+        "ma": 39,
         "adx": 80,
-        "bbWidth": 92,
-        "rsi": 38
+        "bbWidth": 87,
+        "rsi": 45
       },
       "indicators": {
         "ma": {
-          "valueText": "-2.8%",
+          "valueText": "-1.4%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "30.4",
+          "valueText": "30.6",
           "status": "トレンド強",
-          "note": "+DI 14.0 / -DI 38.7"
+          "note": "+DI 17.9 / -DI 36.6"
         },
         "bb": {
-          "valueText": "-1.3σ / 幅8.4%",
+          "valueText": "-0.7σ / 幅8.5%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "36.2",
+          "valueText": "41.7",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
