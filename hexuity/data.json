@@ -1,0 +1,125 @@
+{
+  "updatedAt": "2026-12-17T12:42:26Z",
+  "indexes": [
+    {
+      "id": "sp500",
+      "name": "S&P 500 (SPX)",
+      "asOfDate": "2026/12/16",
+      "close": 6974.08,
+      "changePercent": 1.17,
+      "judgment": "移行期",
+      "totalScore": 50,
+      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "radarScores": {
+        "weekly": 29,
+        "daily": 47,
+        "ma": 33,
+        "adx": 89,
+        "bbWidth": 95,
+        "rsi": 38
+      },
+      "indicators": {
+        "ma": {
+          "valueText": "-3.1%",
+          "status": "下向き逆行",
+          "note": "対20日MA乖離（20日/50日/200日配列確認）"
+        },
+        "adx": {
+          "valueText": "35.8",
+          "status": "トレンド強",
+          "note": "+DI 10.9 / -DI 37.3"
+        },
+        "bb": {
+          "valueText": "-1.4σ / 幅8.8%",
+          "status": "拡大傾向",
+          "note": "20日ボリンジャーバンド位置と幅"
+        },
+        "rsi": {
+          "valueText": "36.2",
+          "status": "中立圏",
+          "note": "14日RSIモメンタム"
+        }
+      }
+    },
+    {
+      "id": "nikkei225",
+      "name": "日経平均株価 (N225)",
+      "asOfDate": "2026/12/17",
+      "close": 59765.96,
+      "changePercent": 2.99,
+      "judgment": "移行期",
+      "totalScore": 53,
+      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "radarScores": {
+        "weekly": 30,
+        "daily": 66,
+        "ma": 30,
+        "adx": 76,
+        "bbWidth": 87,
+        "rsi": 55
+      },
+      "indicators": {
+        "ma": {
+          "valueText": "+1.2%",
+          "status": "下向き逆行",
+          "note": "対20日MA乖離（20日/50日/200日配列確認）"
+        },
+        "adx": {
+          "valueText": "28.3",
+          "status": "トレンド強",
+          "note": "+DI 20.8 / -DI 29.8"
+        },
+        "bb": {
+          "valueText": "+0.5σ / 幅8.7%",
+          "status": "拡大傾向",
+          "note": "20日ボリンジャーバンド位置と幅"
+        },
+        "rsi": {
+          "valueText": "49.8",
+          "status": "中立圏",
+          "note": "14日RSIモメンタム"
+        }
+      }
+    },
+    {
+      "id": "acwi",
+      "name": "全世界株式・オルカン (ACWI)",
+      "asOfDate": "2026/12/16",
+      "close": 143.66,
+      "changePercent": 0.81,
+      "judgment": "移行期",
+      "totalScore": 48,
+      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
+      "radarScores": {
+        "weekly": 29,
+        "daily": 46,
+        "ma": 34,
+        "adx": 80,
+        "bbWidth": 92,
+        "rsi": 38
+      },
+      "indicators": {
+        "ma": {
+          "valueText": "-2.8%",
+          "status": "下向き逆行",
+          "note": "対20日MA乖離（20日/50日/200日配列確認）"
+        },
+        "adx": {
+          "valueText": "30.4",
+          "status": "トレンド強",
+          "note": "+DI 14.0 / -DI 38.7"
+        },
+        "bb": {
+          "valueText": "-1.3σ / 幅8.4%",
+          "status": "拡大傾向",
+          "note": "20日ボリンジャーバンド位置と幅"
+        },
+        "rsi": {
+          "valueText": "36.2",
+          "status": "中立圏",
+          "note": "14日RSIモメンタム"
+        }
+      }
+    }
+  ]
+}
