@@ -25,6 +25,11 @@ INDEX_CONFIGS = [
         "name": "全世界株式・オルカン (ACWI)",
         "ticker": "ACWI",
     },
+        {
+        "id": "gold",
+        "name": "ゴールド (GLD)",
+        "ticker": "GLD",
+    },
 ]
 
 
