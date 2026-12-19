@@ -2,10 +2,10 @@ name: Update Hexuity Market Data
 
 on:
   schedule:
-      # UTC 22:00 = JST 07:00（米国引け後・翌日朝）
-      - cron: "0 22 * * 0-4"
-      # UTC 07:30 = JST 16:30（日経平均引け後・平日）
-      - cron: "30 7 * * 1-5"
+      # UTC 22:00 = JST 07:00（毎日）
+      - cron: "0 22  * * *"
+      # UTC 07:30 = JST 16:30（毎日）
+      - cron: "30 7  * * *"
   workflow_dispatch:
 
 permissions:
