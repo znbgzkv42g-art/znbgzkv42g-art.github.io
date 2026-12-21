@@ -1,41 +1,41 @@
 {
-  "updatedAt": "2026-12-21T08:36:05Z",
+  "updatedAt": "2026-12-21T22:36:49Z",
   "indexes": [
     {
       "id": "sp500",
       "name": "S&P 500 (SPX)",
-      "asOfDate": "2026/12/18",
-      "close": 7301.33,
-      "changePercent": 1.46,
-      "judgment": "下降トレンド",
-      "totalScore": 24,
-      "summary": "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。",
+      "asOfDate": "2026/12/21",
+      "close": 7349.16,
+      "changePercent": 0.66,
+      "judgment": "移行期",
+      "totalScore": 52,
+      "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
-        "weekly": 36,
-        "daily": 62,
-        "ma": 51,
-        "adx": 85,
-        "bbWidth": 89,
-        "rsi": 58
+        "weekly": 38,
+        "daily": 59,
+        "ma": 52,
+        "adx": 81,
+        "bbWidth": 87,
+        "rsi": 60
       },
       "indicators": {
         "ma": {
-          "valueText": "+1.5%",
+          "valueText": "+1.8%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "33.1",
+          "valueText": "31.0",
           "status": "トレンド強",
-          "note": "+DI 25.2 / -DI 30.5"
+          "note": "+DI 27.0 / -DI 29.5"
         },
         "bb": {
-          "valueText": "+0.7σ / 幅8.8%",
+          "valueText": "+0.9σ / 幅8.2%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "52.0",
+          "valueText": "53.9",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
@@ -44,39 +44,39 @@
     {
       "id": "nikkei225",
       "name": "日経平均株価 (N225)",
-      "asOfDate": "2026/12/21",
-      "close": 61438.76,
-      "changePercent": 1.58,
+      "asOfDate": "2026/12/18",
+      "close": 60482.35,
+      "changePercent": 1.2,
       "judgment": "移行期",
-      "totalScore": 49,
+      "totalScore": 45,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
         "weekly": 33,
-        "daily": 68,
-        "ma": 39,
-        "adx": 70,
-        "bbWidth": 95,
-        "rsi": 63
+        "daily": 63,
+        "ma": 34,
+        "adx": 73,
+        "bbWidth": 92,
+        "rsi": 58
       },
       "indicators": {
         "ma": {
-          "valueText": "+3.5%",
+          "valueText": "+2.3%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "24.9",
-          "status": "トレンド発生圏",
-          "note": "+DI 27.3 / -DI 26.6"
+          "valueText": "26.7",
+          "status": "トレンド強",
+          "note": "+DI 25.2 / -DI 28.2"
         },
         "bb": {
-          "valueText": "+1.6σ / 幅8.5%",
+          "valueText": "+1.0σ / 幅8.9%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "55.9",
-          "status": "強気巡航",
+          "valueText": "52.5",
+          "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
       }
@@ -84,38 +84,38 @@
     {
       "id": "acwi",
       "name": "全世界株式・オルカン (ACWI)",
-      "asOfDate": "2026/12/18",
-      "close": 149.01,
-      "changePercent": 1.0,
+      "asOfDate": "2026/12/21",
+      "close": 150.14,
+      "changePercent": 0.76,
       "judgment": "下降トレンド",
-      "totalScore": 16,
+      "totalScore": 18,
       "summary": "下方向のトレンドエネルギーが強く、戻り売りや下値リスクに注意が必要な局面です。",
       "radarScores": {
-        "weekly": 34,
-        "daily": 57,
-        "ma": 28,
-        "adx": 76,
-        "bbWidth": 84,
-        "rsi": 55
+        "weekly": 36,
+        "daily": 58,
+        "ma": 30,
+        "adx": 73,
+        "bbWidth": 82,
+        "rsi": 58
       },
       "indicators": {
         "ma": {
-          "valueText": "+0.8%",
+          "valueText": "+1.3%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "28.3",
+          "valueText": "26.8",
           "status": "トレンド強",
-          "note": "+DI 25.4 / -DI 32.3"
+          "note": "+DI 27.3 / -DI 31.2"
         },
         "bb": {
-          "valueText": "+0.4σ / 幅8.4%",
-          "status": "拡大傾向",
+          "valueText": "+0.7σ / 幅7.5%",
+          "status": "緩やか拡大",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "49.9",
+          "valueText": "52.3",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
@@ -124,38 +124,38 @@
     {
       "id": "gold",
       "name": "ゴールド (GLD)",
-      "asOfDate": "2026/12/18",
-      "close": 333.99,
-      "changePercent": -1.53,
+      "asOfDate": "2026/12/21",
+      "close": 331.29,
+      "changePercent": -0.81,
       "judgment": "移行期",
-      "totalScore": 19,
+      "totalScore": 18,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
         "weekly": 5,
-        "daily": 22,
-        "ma": 22,
-        "adx": 69,
+        "daily": 23,
+        "ma": 18,
+        "adx": 68,
         "bbWidth": 86,
-        "rsi": 46
+        "rsi": 44
       },
       "indicators": {
         "ma": {
-          "valueText": "-0.8%",
+          "valueText": "-1.8%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "24.5",
+          "valueText": "24.1",
           "status": "トレンド発生圏",
-          "note": "+DI 22.7 / -DI 32.5"
+          "note": "+DI 21.9 / -DI 32.8"
         },
         "bb": {
-          "valueText": "-0.4σ / 幅8.7%",
+          "valueText": "-0.9σ / 幅8.0%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "42.5",
+          "valueText": "40.9",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
