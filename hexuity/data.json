@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T22:36:49Z",
+  "updatedAt": "2026-12-22T08:25:17Z",
   "indexes": [
     {
       "id": "sp500",
@@ -44,38 +44,38 @@
     {
       "id": "nikkei225",
       "name": "日経平均株価 (N225)",
-      "asOfDate": "2026/12/18",
-      "close": 60482.35,
-      "changePercent": 1.2,
+      "asOfDate": "2026/12/22",
+      "close": 61013.6,
+      "changePercent": -0.69,
       "judgment": "移行期",
       "totalScore": 45,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
-        "weekly": 33,
-        "daily": 63,
-        "ma": 34,
-        "adx": 73,
+        "weekly": 36,
+        "daily": 54,
+        "ma": 35,
+        "adx": 67,
         "bbWidth": 92,
-        "rsi": 58
+        "rsi": 61
       },
       "indicators": {
         "ma": {
-          "valueText": "+2.3%",
+          "valueText": "+2.6%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "26.7",
-          "status": "トレンド強",
-          "note": "+DI 25.2 / -DI 28.2"
+          "valueText": "23.2",
+          "status": "トレンド発生圏",
+          "note": "+DI 26.4 / -DI 25.7"
         },
         "bb": {
-          "valueText": "+1.0σ / 幅8.9%",
+          "valueText": "+1.2σ / 幅8.7%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "52.5",
+          "valueText": "54.0",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
