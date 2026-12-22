@@ -35,7 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add hexuity/data.json
-          git add　hexuity/history.json
+          git add hexuity/data.json　hexuity/history.json
           git diff --staged --quiet || git commit -m "chore: update Hexuity market data"
           git push
