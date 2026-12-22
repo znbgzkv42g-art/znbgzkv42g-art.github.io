@@ -9,7 +9,7 @@ import yfinance as yf
 
 OUTPUT_PATH = Path("hexuity/data.json")
 HISTORY_PATH = Path("hexuity/history.json")
-HISTORY_MAX_POINTS = 60
+HISTORY_MAX_POINTS = 300
 ID_TO_HISTORY_KEY = {
     "sp500": "SPX",
     "nikkei225": "N225",
