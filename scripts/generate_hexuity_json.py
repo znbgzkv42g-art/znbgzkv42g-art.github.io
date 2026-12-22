@@ -8,6 +8,15 @@ import pandas as pd
 import yfinance as yf
 
 OUTPUT_PATH = Path("hexuity/data.json")
+HISTORY_PATH = Path("hexuity/history.json")
+HISTORY_MAX_POINTS = 60
+ID_TO_HISTORY_KEY = {
+    "sp500": "SPX",
+    "nikkei225": "N225",
+    "acwi": "ACWI",
+    "gold": "GLD",
+}
+
 
 INDEX_CONFIGS = [
     {
@@ -347,6 +356,40 @@ def _apply_option_b(item):
     item["totalScore"] = int(round(max(0.0, min(100.0, adjusted))))
     item["summary"] = summary
 
+def update_history(payload: dict) -> None:
+    if HISTORY_PATH.exists():
+        history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+    else:
+        history = {"updatedAt": "", "series": {}}
+
+    series = history.setdefault("series", {})
+    updated_at = payload.get("updatedAt", "")
+
+    for item in payload.get("indexes", []):
+        key = ID_TO_HISTORY_KEY.get(item.get("id"))
+        if not key:
+            continue
+        date_str = (item.get("asOfDate") or updated_at)[:10]
+        if not date_str:
+            continue
+
+        point = {
+            "date": date_str,
+            "score": item.get("totalScore"),
+            "regime": item.get("judgment", ""),
+        }
+        entries = [e for e in series.get(key, []) if e.get("date") != date_str]
+        entries.append(point)
+        entries.sort(key=lambda e: e["date"])
+        series[key] = entries[-HISTORY_MAX_POINTS:]
+
+    history["updatedAt"] = updated_at
+    HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    HISTORY_PATH.write_text(
+        json.dumps(history, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
 
 def main() -> None:
     existing_map = load_existing_indexes()
@@ -381,6 +424,7 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"[OK] Wrote {len(results)} indexes to {OUTPUT_PATH}")
+    update_history(output_obj)
 
 
 if __name__ == "__main__":
