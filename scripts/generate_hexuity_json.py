@@ -298,6 +298,18 @@ def build_index_payload(cfg: dict) -> dict | None:
     }
 
 
+def _parse_as_of_date(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    normalized = str(value).strip().replace("-", "/")[:10]
+    for fmt in ("%Y/%m/%d", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(normalized, fmt)
+        except ValueError:
+            continue
+    return None
+
+
 def load_existing_indexes() -> dict[str, dict]:
     if not OUTPUT_PATH.exists():
         return {}
@@ -424,27 +436,42 @@ def update_history(payload: dict) -> None:
 def main() -> None:
     existing_map = load_existing_indexes()
     results = []
+    kept_existing_ids: set[str] = set()
 
     for cfg in INDEX_CONFIGS:
+        index_id = cfg["id"]
+        prev = existing_map.get(index_id)
+        prev_date = _parse_as_of_date(prev.get("asOfDate") if prev else None)
+
         try:
             payload = build_index_payload(cfg)
         except Exception as exc:
-            print(f"[WARN] Failed to build {cfg['id']}: {exc}")
+            print(f"[WARN] Failed to build {index_id}: {exc}")
             payload = None
 
         if payload is not None:
-            print(f"[OK] Built {cfg['id']} asOfDate={payload.get('asOfDate')}")
-            results.append(payload)
-        elif cfg["id"] in existing_map:
-            prev = existing_map[cfg["id"]]
-            print(f"[INFO] Keeping previous data for {cfg['id']} (asOfDate={prev.get('asOfDate')})")
+            new_date = _parse_as_of_date(payload.get("asOfDate"))
+            if prev is not None and prev_date is not None and new_date is not None and new_date < prev_date:
+                print(
+                    f"[SKIP ROLLBACK] {index_id}: fetched asOfDate={payload.get('asOfDate')} "
+                    f"< existing asOfDate={prev.get('asOfDate')}; keeping previous data"
+                )
+                results.append(prev)
+                kept_existing_ids.add(index_id)
+            else:
+                print(f"[OK] Built {index_id} asOfDate={payload.get('asOfDate')}")
+                results.append(payload)
+        elif prev is not None:
+            print(f"[INFO] Keeping previous data for {index_id} (asOfDate={prev.get('asOfDate')})")
             results.append(prev)
+            kept_existing_ids.add(index_id)
 
     if not results:
         raise RuntimeError("No market index data could be generated.")
 
     for _item in results:
-        _apply_option_b(_item)
+        if _item.get("id") not in kept_existing_ids:
+            _apply_option_b(_item)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     output_obj = {
