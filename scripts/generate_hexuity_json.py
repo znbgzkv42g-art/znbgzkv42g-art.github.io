@@ -302,12 +302,10 @@ def _parse_as_of_date(value: str | None) -> datetime | None:
     if not value:
         return None
     normalized = str(value).strip().replace("-", "/")[:10]
-    for fmt in ("%Y/%m/%d", "%Y/%m/%d"):
-        try:
-            return datetime.strptime(normalized, fmt)
-        except ValueError:
-            continue
-    return None
+    try:
+        return datetime.strptime(normalized, "%Y/%m/%d")
+    except ValueError:
+        return None
 
 
 def load_existing_indexes() -> dict[str, dict]:
@@ -318,6 +316,27 @@ def load_existing_indexes() -> dict[str, dict]:
         return {item["id"]: item for item in data.get("indexes", []) if "id" in item}
     except Exception:
         return {}
+
+
+def load_existing_history_latest_dates() -> dict[str, datetime]:
+    if not HISTORY_PATH.exists():
+        return {}
+    try:
+        hist = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+        series = hist.get("series", {})
+    except Exception:
+        return {}
+
+    latest: dict[str, datetime] = {}
+    for index_id, key in ID_TO_HISTORY_KEY.items():
+        dates = []
+        for entry in series.get(key, []):
+            dt = _parse_as_of_date(entry.get("date"))
+            if dt is not None:
+                dates.append(dt)
+        if dates:
+            latest[index_id] = max(dates)
+    return latest
 
 
 # --- 案B: 方向性優先の判定＆総合スコア整合 ---
@@ -435,6 +454,7 @@ def update_history(payload: dict) -> None:
 
 def main() -> None:
     existing_map = load_existing_indexes()
+    history_latest = load_existing_history_latest_dates()
     results = []
     kept_existing_ids: set[str] = set()
 
@@ -442,6 +462,8 @@ def main() -> None:
         index_id = cfg["id"]
         prev = existing_map.get(index_id)
         prev_date = _parse_as_of_date(prev.get("asOfDate") if prev else None)
+        guard_candidates = [d for d in (prev_date, history_latest.get(index_id)) if d is not None]
+        guard_date = max(guard_candidates) if guard_candidates else None
 
         try:
             payload = build_index_payload(cfg)
@@ -451,10 +473,10 @@ def main() -> None:
 
         if payload is not None:
             new_date = _parse_as_of_date(payload.get("asOfDate"))
-            if prev is not None and prev_date is not None and new_date is not None and new_date < prev_date:
+            if prev is not None and guard_date is not None and new_date is not None and new_date < guard_date:
                 print(
                     f"[SKIP ROLLBACK] {index_id}: fetched asOfDate={payload.get('asOfDate')} "
-                    f"< existing asOfDate={prev.get('asOfDate')}; keeping previous data"
+                    f"< guardDate={guard_date.strftime('%Y/%m/%d')} (data={prev.get('asOfDate')}); keeping previous data"
                 )
                 results.append(prev)
                 kept_existing_ids.add(index_id)
