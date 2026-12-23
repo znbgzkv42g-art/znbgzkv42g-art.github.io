@@ -1,5 +1,7 @@
 import json
 import os
+import re as _re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,7 +19,6 @@ ID_TO_HISTORY_KEY = {
     "gold": "GLD",
 }
 
-
 INDEX_CONFIGS = [
     {
         "id": "sp500",
@@ -34,12 +35,40 @@ INDEX_CONFIGS = [
         "name": "全世界株式・オルカン (ACWI)",
         "ticker": "ACWI",
     },
-        {
+    {
         "id": "gold",
         "name": "ゴールド (GLD)",
         "ticker": "GLD",
     },
 ]
+
+
+def fetch_history_with_retry(
+    ticker: str,
+    period: str,
+    interval: str,
+    retries: int = 3,
+) -> pd.DataFrame:
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            df = yf.download(
+                ticker,
+                period=period,
+                interval=interval,
+                auto_adjust=True,
+                progress=False,
+                threads=False,
+            )
+            if df is not None and not df.empty:
+                return df
+        except Exception as exc:
+            last_err = exc
+        if attempt < retries:
+            time.sleep(2 * attempt)
+    if last_err:
+        raise last_err
+    return pd.DataFrame()
 
 
 def clamp(val: float, low: float = 0.0, high: float = 100.0) -> int:
@@ -128,13 +157,14 @@ def compute_bollinger(close: pd.Series, period: int = 20, num_std: float = 2.0) 
 
 
 def build_index_payload(cfg: dict) -> dict | None:
-    daily_raw = yf.download(cfg["ticker"], period="1y", interval="1d", auto_adjust=True, progress=False)
-    weekly_raw = yf.download(cfg["ticker"], period="2y", interval="1wk", auto_adjust=True, progress=False)
+    daily_raw = fetch_history_with_retry(cfg["ticker"], period="1y", interval="1d")
+    weekly_raw = fetch_history_with_retry(cfg["ticker"], period="2y", interval="1wk")
 
     daily = extract_ohlc(daily_raw)
     weekly = extract_ohlc(weekly_raw)
 
     if len(daily) < 50 or len(weekly) < 25:
+        print(f"[WARN] Insufficient bars for {cfg['id']}: daily={len(daily)}, weekly={len(weekly)}")
         return None
 
     close = daily["Close"]
@@ -266,6 +296,8 @@ def build_index_payload(cfg: dict) -> dict | None:
             },
         },
     }
+
+
 def load_existing_indexes() -> dict[str, dict]:
     if not OUTPUT_PATH.exists():
         return {}
@@ -277,9 +309,6 @@ def load_existing_indexes() -> dict[str, dict]:
 
 
 # --- 案B: 方向性優先の判定＆総合スコア整合 ---
-import re as _re
-
-
 def _hex_parse_float(text, default=0.0):
     if not text:
         return default
@@ -356,6 +385,7 @@ def _apply_option_b(item):
     item["totalScore"] = int(round(max(0.0, min(100.0, adjusted))))
     item["summary"] = summary
 
+
 def update_history(payload: dict) -> None:
     if HISTORY_PATH.exists():
         history = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
@@ -403,10 +433,12 @@ def main() -> None:
             payload = None
 
         if payload is not None:
+            print(f"[OK] Built {cfg['id']} asOfDate={payload.get('asOfDate')}")
             results.append(payload)
         elif cfg["id"] in existing_map:
-            print(f"[INFO] Keeping previous data for {cfg['id']}")
-            results.append(existing_map[cfg["id"]])
+            prev = existing_map[cfg["id"]]
+            print(f"[INFO] Keeping previous data for {cfg['id']} (asOfDate={prev.get('asOfDate')})")
+            results.append(prev)
 
     if not results:
         raise RuntimeError("No market index data could be generated.")
