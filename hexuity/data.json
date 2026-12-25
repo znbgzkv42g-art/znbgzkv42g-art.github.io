@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T22:35:39Z",
+  "updatedAt": "2026-12-25T08:25:43Z",
   "indexes": [
     {
       "id": "sp500",
@@ -44,38 +44,38 @@
     {
       "id": "nikkei225",
       "name": "日経平均株価 (N225)",
-      "asOfDate": "2026/12/24",
-      "close": 60615.39,
-      "changePercent": 0.7,
+      "asOfDate": "2026/12/25",
+      "close": 60245.04,
+      "changePercent": -0.61,
       "judgment": "移行期",
-      "totalScore": 42,
+      "totalScore": 38,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
-        "weekly": 34,
-        "daily": 58,
-        "ma": 30,
-        "adx": 62,
-        "bbWidth": 81,
-        "rsi": 58
+        "weekly": 33,
+        "daily": 49,
+        "ma": 27,
+        "adx": 61,
+        "bbWidth": 76,
+        "rsi": 56
       },
       "indicators": {
         "ma": {
-          "valueText": "+1.4%",
+          "valueText": "+0.6%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "20.8",
-          "status": "トレンド発生圏",
-          "note": "+DI 24.9 / -DI 27.4"
+          "valueText": "19.8",
+          "status": "トレンド弱",
+          "note": "+DI 24.1 / -DI 27.9"
         },
         "bb": {
-          "valueText": "+0.8σ / 幅7.2%",
+          "valueText": "+0.3σ / 幅7.0%",
           "status": "緩やか拡大",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "52.3",
+          "valueText": "50.6",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
@@ -107,7 +107,7 @@
         "adx": {
           "valueText": "22.5",
           "status": "トレンド発生圏",
-          "note": "+DI 31.1 / -DI 29.1"
+          "note": "+DI 31.2 / -DI 29.1"
         },
         "bb": {
           "valueText": "+1.1σ / 幅7.8%",
@@ -147,7 +147,7 @@
         "adx": {
           "valueText": "23.9",
           "status": "トレンド発生圏",
-          "note": "+DI 22.2 / -DI 33.2"
+          "note": "+DI 22.3 / -DI 33.2"
         },
         "bb": {
           "valueText": "-0.8σ / 幅7.4%",
