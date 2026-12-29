@@ -1,42 +1,42 @@
 {
-  "updatedAt": "2026-12-29T08:27:04Z",
+  "updatedAt": "2026-12-29T22:32:12Z",
   "indexes": [
     {
       "id": "sp500",
       "name": "S&P 500 (SPX)",
-      "asOfDate": "2026/12/28",
-      "close": 7418.97,
-      "changePercent": -0.16,
+      "asOfDate": "2026/12/29",
+      "close": 7393.4,
+      "changePercent": -0.34,
       "judgment": "移行期",
-      "totalScore": 54,
+      "totalScore": 45,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
-        "weekly": 41,
-        "daily": 56,
-        "ma": 54,
-        "adx": 68,
-        "bbWidth": 93,
-        "rsi": 64
+        "weekly": 40,
+        "daily": 54,
+        "ma": 33,
+        "adx": 66,
+        "bbWidth": 92,
+        "rsi": 62
       },
       "indicators": {
         "ma": {
-          "valueText": "+2.4%",
+          "valueText": "+2.0%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "24.1",
+          "valueText": "22.5",
           "status": "トレンド発生圏",
-          "note": "+DI 29.5 / -DI 28.1"
+          "note": "+DI 28.7 / -DI 27.5"
         },
         "bb": {
-          "valueText": "+1.1σ / 幅9.0%",
+          "valueText": "+0.9σ / 幅9.1%",
           "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "56.4",
-          "status": "強気巡航",
+          "valueText": "55.0",
+          "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
       }
@@ -84,38 +84,38 @@
     {
       "id": "acwi",
       "name": "全世界株式・オルカン (ACWI)",
-      "asOfDate": "2026/12/28",
-      "close": 151.28,
-      "changePercent": -0.44,
+      "asOfDate": "2026/12/29",
+      "close": 150.9,
+      "changePercent": -0.25,
       "judgment": "移行期",
-      "totalScore": 44,
+      "totalScore": 43,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
-        "weekly": 39,
+        "weekly": 38,
         "daily": 53,
-        "ma": 31,
-        "adx": 63,
-        "bbWidth": 85,
-        "rsi": 61
+        "ma": 30,
+        "adx": 60,
+        "bbWidth": 84,
+        "rsi": 60
       },
       "indicators": {
         "ma": {
-          "valueText": "+1.6%",
+          "valueText": "+1.4%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "20.9",
-          "status": "トレンド発生圏",
-          "note": "+DI 29.8 / -DI 29.2"
+          "valueText": "19.6",
+          "status": "トレンド弱",
+          "note": "+DI 29.3 / -DI 28.4"
         },
         "bb": {
-          "valueText": "+0.8σ / 幅7.9%",
+          "valueText": "+0.7σ / 幅7.9%",
           "status": "緩やか拡大",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "54.4",
+          "valueText": "53.4",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
@@ -124,38 +124,38 @@
     {
       "id": "gold",
       "name": "ゴールド (GLD)",
-      "asOfDate": "2026/12/28",
-      "close": 329.02,
-      "changePercent": -1.03,
+      "asOfDate": "2026/12/29",
+      "close": 324.24,
+      "changePercent": -1.45,
       "judgment": "移行期",
-      "totalScore": 15,
+      "totalScore": 11,
       "summary": "指標や時間軸ごとの強弱に差があり、次の方向性が定まりつつある局面です。",
       "radarScores": {
         "weekly": 5,
-        "daily": 19,
-        "ma": 15,
-        "adx": 68,
-        "bbWidth": 87,
-        "rsi": 43
+        "daily": 13,
+        "ma": 10,
+        "adx": 69,
+        "bbWidth": 95,
+        "rsi": 39
       },
       "indicators": {
         "ma": {
-          "valueText": "-2.5%",
+          "valueText": "-3.8%",
           "status": "下向き逆行",
           "note": "対20日MA乖離（20日/50日/200日配列確認）"
         },
         "adx": {
-          "valueText": "24.1",
+          "valueText": "24.6",
           "status": "トレンド発生圏",
-          "note": "+DI 21.1 / -DI 36.1"
+          "note": "+DI 19.9 / -DI 38.7"
         },
         "bb": {
-          "valueText": "-1.3σ / 幅7.6%",
-          "status": "緩やか拡大",
+          "valueText": "-1.8σ / 幅8.3%",
+          "status": "拡大傾向",
           "note": "20日ボリンジャーバンド位置と幅"
         },
         "rsi": {
-          "valueText": "40.1",
+          "valueText": "36.9",
           "status": "中立圏",
           "note": "14日RSIモメンタム"
         }
